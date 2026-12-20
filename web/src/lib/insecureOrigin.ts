@@ -9,7 +9,11 @@ export function isInsecureRemoteOrigin(
   if (location.protocol !== 'http:') {
     return false
   }
-  const host = location.hostname.toLowerCase()
+  const host = location.hostname
+    .toLowerCase()
+    // Strip a single trailing dot: browsers preserve it in hostnames
+    // ('localhost.' is still loopback, traffic never leaves the machine).
+    .replace(/\.$/, '')
   return !(
     host === 'localhost' ||
     host.endsWith('.localhost') ||
