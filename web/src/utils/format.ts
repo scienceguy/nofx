@@ -22,9 +22,17 @@ export function formatPrice(
     return '0'
   }
 
+  // Treat non-finite values like invalid inputs
+  if (!isFinite(price)) {
+    return '0'
+  }
+
   if (price === 0) {
     return '0'
   }
+
+  // Clamp decimals into [0, 100] before calling toFixed
+  minDecimals = Math.min(Math.max(minDecimals, 0), 100)
 
   const absPrice = Math.abs(price)
 
@@ -54,7 +62,7 @@ export function formatPrice(
   decimals = Math.max(decimals, minDecimals)
 
   // Format and strip extra trailing zeros
-  let formatted = price.toFixed(decimals)
+  let formatted = expandExponential(price.toFixed(decimals))
 
   // Strip trailing zeros (keep at least minDecimals decimal places)
   if (formatted.includes('.')) {
@@ -92,9 +100,17 @@ export function formatQuantity(
     return '0'
   }
 
+  // Treat non-finite values like invalid inputs
+  if (!isFinite(quantity)) {
+    return '0'
+  }
+
   if (quantity === 0) {
     return '0'
   }
+
+  // Clamp decimals into [0, 100] before calling toFixed
+  minDecimals = Math.min(Math.max(minDecimals, 0), 100)
 
   const absQty = Math.abs(quantity)
 
@@ -111,7 +127,7 @@ export function formatQuantity(
 
   decimals = Math.max(decimals, minDecimals)
 
-  let formatted = quantity.toFixed(decimals)
+  let formatted = expandExponential(quantity.toFixed(decimals))
   if (formatted.includes('.')) {
     formatted = formatted.replace(/\.?0+$/, '')
     const dotIndex = formatted.indexOf('.')
@@ -144,7 +160,44 @@ export function formatPercent(
   if (value === undefined || value === null || isNaN(value)) {
     return (0).toFixed(decimals)
   }
-  return value.toFixed(decimals)
+
+  // Treat non-finite values like invalid inputs
+  if (!isFinite(value)) {
+    return (0).toFixed(decimals)
+  }
+
+  // Clamp decimals into [0, 100] before calling toFixed
+  decimals = Math.min(Math.max(decimals, 0), 100)
+
+  return expandExponential(value.toFixed(decimals))
+}
+
+/**
+ * Expand exponential notation (e.g. "1e+21") into a plain decimal string.
+ * Non-exponential strings are returned unchanged.
+ */
+function expandExponential(formatted: string): string {
+  if (!/[eE]/.test(formatted)) {
+    return formatted
+  }
+  const [significand, exponent] = formatted.split(/[eE]/i)
+  const exp = Number(exponent)
+  const isNegative = significand.startsWith('-')
+  const digitsOnly = significand.replace(/^-/, '')
+  const [intDigits, fracDigits = ''] = digitsOnly.split('.')
+  const allDigits = intDigits + fracDigits
+  let result: string
+  if (exp >= 0) {
+    const neededZeros = exp - fracDigits.length
+    result = allDigits + (neededZeros > 0 ? '0'.repeat(neededZeros) : '')
+  } else {
+    const leadingZeros = -exp - 1
+    result = '0.' + '0'.repeat(leadingZeros) + allDigits
+  }
+  if (isNegative) {
+    result = '-' + result
+  }
+  return result
 }
 
 export default { formatPrice, formatQuantity, formatPercent }
