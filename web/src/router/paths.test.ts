@@ -17,6 +17,18 @@ describe('router paths helpers', () => {
     expect(getCurrentPageForPath(ROUTES.strategyMarket)).toBe('strategy-market')
   })
 
+  it('resolves trailing-slash variants of routes', () => {
+    expect(getCurrentPageForPath('/frontier/')).toBe('planning')
+    expect(getCurrentPageForPath('/planning/')).toBe('planning')
+    expect(getCurrentPageForPath('/dashboard/')).toBe('trader')
+    expect(getCurrentPageForPath('/traders/')).toBe('traders')
+    expect(getCurrentPageForPath('/strategy/')).toBe('strategy')
+    expect(getCurrentPageForPath('/data/')).toBe('data')
+    expect(getCurrentPageForPath('/login/')).toBe('login')
+    expect(getCurrentPageForPath('/')).toBeUndefined()
+    expect(getCurrentPageForPath('/unknown/')).toBeUndefined()
+  })
+
   it('builds dashboard path with optional trader query', () => {
     expect(buildDashboardPath()).toBe(ROUTES.dashboard)
     expect(buildDashboardPath('alpha-1234')).toBe(

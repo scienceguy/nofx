@@ -52,10 +52,15 @@ export const LEGACY_HASH_ROUTES: Record<string, string> = {
 }
 
 export function getCurrentPageForPath(pathname: string): Page | undefined {
+  // Strip a single trailing slash (except root '/') so '/frontier/',
+  // '/dashboard/', '/traders/' resolve to the same page as their unslashed
+  // forms. The old '/planning/' case folds into this general rule.
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    pathname = pathname.slice(0, -1)
+  }
   switch (pathname) {
     case ROUTES.planning:
     case '/planning':
-    case '/planning/':
       return 'planning'
     case ROUTES.welcome:
     case ROUTES.traders:

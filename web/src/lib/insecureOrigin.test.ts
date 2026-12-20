@@ -16,6 +16,14 @@ describe('isInsecureRemoteOrigin', () => {
     }
   })
 
+  it('accepts plain HTTP on loopback hosts with trailing dot', () => {
+    for (const hostname of ['localhost.', '127.0.0.1.', 'app.localhost.']) {
+      expect(isInsecureRemoteOrigin({ protocol: 'http:', hostname })).toBe(
+        false
+      )
+    }
+  })
+
   it('flags plain HTTP everywhere else, LAN addresses included', () => {
     for (const hostname of [
       '203.0.113.7',
