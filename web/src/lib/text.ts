@@ -14,11 +14,16 @@ export function stripLeadingIcons(input: string | undefined | null): string {
   let s = String(input)
 
   // 1) Strip common emoji/symbol blocks (arrows, misc symbols, geometric shapes, emoticons, etc.)
-  //    Covers the common ranges; more compatible than using Unicode property classes.
+  //    plus emoji glue code points (ZWJ, variation selectors, combining keycap).
+  //    Uses \u{...} so astral-plane emoji (above U+FFFF, e.g. 🚀 👨‍👩‍👧) match correctly.
   s = s.replace(
-    /^[\s\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u1F000-\u1FAFF]+/u,
+    /^[\s\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u200D\uFE0E-\uFE0F\u20E3\u00A9\u00AE\u2122\u2139\u203C\u2049\u3030\u303D\u3297\u3299\u{1F000}-\u{1FAFF}]+/u,
     ''
   )
+
+  // 1b) Strip leading keycap sequences (digit/#/* + variation selector + combining keycap),
+  //     e.g. 1️⃣ #️⃣ *️⃣, without stripping bare digits elsewhere.
+  s = s.replace(/^[0-9#*]\uFE0F\u20E3/, '')
 
   // 2) Strip any leading separators that may remain (spaces, hyphens, colons, middle dots, etc.)
   s = s.replace(/^[\s\-:•·]+/, '')
