@@ -14,7 +14,7 @@
 |------|------|------|
 | [FAQ (中文)](faq.zh-CN.md) | 常见问题解答 | ✅ 可用 |
 | [FAQ (English)](faq.en.md) | Frequently asked questions | ✅ 可用 |
-| 配置指南 | 高级设置和选项 | 🚧 即将推出 |
+| [配置指南](configuration.zh-CN.md) | 高级设置和选项 | ✅ 可用 |
 | 交易策略 | AI 交易策略示例 | 🚧 即将推出 |
 
 ---
